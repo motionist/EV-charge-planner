@@ -37,9 +37,11 @@ from .const import (
     CONF_PRICE_ADAPTER,
     CONF_PRICE_ENTITY,
     CONF_SOC_ENTITY,
+    CONF_ROUTING_PROVIDER,
     CONF_WAZE_REGION,
     DEFAULT_OPTIONS,
     DOMAIN,
+    ROUTING_PROVIDERS,
     WAZE_REGIONS,
 )
 
@@ -144,6 +146,9 @@ class EvChargePlannerOptionsFlow(OptionsFlow):
                 vol.Optional(CONF_IGNORE_WORDS, description={"suggested_value": cur[CONF_IGNORE_WORDS]}): selector.TextSelector(),
                 vol.Required(CONF_MIN_HOME_MINUTES, default=cur[CONF_MIN_HOME_MINUTES]): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=240, step=5, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
+                ),
+                vol.Required(CONF_ROUTING_PROVIDER, default=cur[CONF_ROUTING_PROVIDER]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=ROUTING_PROVIDERS, translation_key=CONF_ROUTING_PROVIDER)
                 ),
                 vol.Required(CONF_WAZE_REGION, default=cur[CONF_WAZE_REGION]): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=WAZE_REGIONS, translation_key=CONF_WAZE_REGION)

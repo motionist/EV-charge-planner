@@ -24,6 +24,7 @@ STUBBED = (
     "homeassistant.const",
     "homeassistant.core",
     "homeassistant.helpers",
+    "homeassistant.helpers.aiohttp_client",
     "homeassistant.helpers.device_registry",
     "homeassistant.helpers.entity_platform",
     "homeassistant.helpers.event",

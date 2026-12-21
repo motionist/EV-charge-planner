@@ -3,6 +3,7 @@
   "name": "EV Charge Planner",
   "after_dependencies": [
     "calendar",
+    "here_travel_time",
     "waze_travel_time"
   ],
   "codeowners": [
@@ -15,5 +16,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/motionist/EV-charge-planner/issues",
   "requirements": [],
-  "version": "0.1.0b2"
+  "version": "0.1.0b3"
 }

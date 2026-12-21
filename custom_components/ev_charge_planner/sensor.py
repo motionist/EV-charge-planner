@@ -133,7 +133,7 @@ class PlanSensor(_Base):
 
     _attr_icon = "mdi:calendar-clock"
     # Large and changing every update: keep them out of the recorder.
-    _unrecorded_attributes = frozenset({"hours", "rows", "totals", "trips", "trip_source", "missing_legs"})
+    _unrecorded_attributes = frozenset({"hours", "rows", "totals", "trips", "trip_source", "missing_legs", "routing"})
 
     def __init__(self, coordinator: PlannerCoordinator) -> None:
         super().__init__(coordinator, "plan")
@@ -190,4 +190,5 @@ class PlanSensor(_Base):
             "trip_source": self.coordinator.trip_source,
             "trips": trips,
             "missing_legs": self.coordinator.missing_legs,
+            "routing": dict(self.coordinator.routing_used),
         }
