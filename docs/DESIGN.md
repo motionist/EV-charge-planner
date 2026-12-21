@@ -78,11 +78,21 @@ calendars together.
    meet.google, Webex, online, links, `#ingenbil`, `#tog`) or the location
    contains a *home word* or lies within 1 km of home.
 2. **Routing.** Each leg (home → location, location → home, and between
-   consecutive locations of a day) is looked up with the Waze Travel Time
-   action `waze_travel_time.get_travel_times` (no API key; the fastest of
-   the returned routes). Legs are cached for 24 h; a leg that fails is
-   retried after an hour and meanwhile counts 30 min and 0 km (listed in
-   the plan sensor's `missing_legs`).
+   consecutive locations of a day) is looked up with the provider chosen in
+   the options (`routing_provider`):
+   * **HERE** – the API key of the *HERE Travel Time* integration (so no key
+     is stored here): Geocoding & Search v1 turns the location text into
+     coordinates (cached per text), Routing v8 gives road distance and
+     driving time (sum of the route sections' summaries);
+   * **Waze** – the Waze Travel Time action
+     `waze_travel_time.get_travel_times` (no API key; the fastest of the
+     returned routes);
+   * **auto** (default) – HERE when a HERE Travel Time entry exists, Waze as
+     fallback for a leg HERE cannot route.
+
+   Legs are cached for 24 h; a leg that fails is retried after an hour and
+   meanwhile counts 30 min and 0 km (listed in the plan sensor's
+   `missing_legs`; `routing` counts the legs each provider answered).
 3. **A day.** Timed events are driven in order. Between two events the car
    goes home when that leaves at least `min_home_minutes` (60) at home,
    otherwise it drives directly on. km = the sum of the driven legs; the car

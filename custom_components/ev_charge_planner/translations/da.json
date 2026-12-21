@@ -37,6 +37,7 @@
           "home_words": "Hjemme-ord (kommasepareret) – lokaliteter med et af dem regnes som hjemme",
           "ignore_words": "Ignorer-ord (kommasepareret) – aftaler med et af dem i lokalitet, titel eller beskrivelse køres ikke",
           "min_home_minutes": "Mindste tid hjemme mellem to aftaler for at køre hjem",
+          "routing_provider": "Ruteberegning (km og køretid)",
           "waze_region": "Waze-region",
           "charge_speed_entity": "Ladehastighed fra en enhed (%/h, kW eller W) – tom = brug tallet Ladeeffekt",
           "forecast_mae_entities": "Prognosefejl (MAE)-sensorer for dag 1, 2, 3, 4 – i den rækkefølge, fx Open Spot Forecasts forecast_mae_day_1…4 (tom: prognoser stoles på)",
@@ -44,7 +45,7 @@
           "horizon_days": "Planlægningshorisont (dage)",
           "efficiency_fallback": "Effektivitet uden sensor (kWh/km)"
         },
-        "description": "Kalendere: aftaler med lokalitet er bilture (km og køretid fra Waze Travel Time). Lokaliteter med et hjemme-ord, eller inden for 1 km af hjemmet, regnes som hjemme; aftaler med et ignorer-ord i lokalitet, titel eller beskrivelse køres ikke. Mellem to aftaler kører bilen hjem, når der bliver mindst den angivne tid hjemme. Ladehastigheden fra enheden bruges i stedet for tallet Ladeeffekt, så længe den har en brugbar værdi. Advarsler: manglende information meldes først, når den varer ved (tid i parentes); der kommer en påmindelse hver 24. time og en kort besked, når det er i orden igen."
+        "description": "Kalendere: aftaler med lokalitet er bilture (km og køretid fra HERE – API-nøglen fra HERE Travel Time-integrationen – og/eller Waze Travel Time). Lokaliteter med et hjemme-ord, eller inden for 1 km af hjemmet, regnes som hjemme; aftaler med et ignorer-ord i lokalitet, titel eller beskrivelse køres ikke. Mellem to aftaler kører bilen hjem, når der bliver mindst den angivne tid hjemme. Ladehastigheden fra enheden bruges i stedet for tallet Ladeeffekt, så længe den har en brugbar værdi. Advarsler: manglende information meldes først, når den varer ved (tid i parentes); der kommer en påmindelse hver 24. time og en kort besked, når det er i orden igen."
       }
     }
   },
@@ -54,6 +55,13 @@
         "energi_data_service": "Energi Data Service",
         "nordpool": "Nord Pool (custom integration)",
         "generic": "Generisk (liste-attribut med tid og pris)"
+      }
+    },
+    "routing_provider": {
+      "options": {
+        "auto": "Auto: HERE hvis muligt, Waze som reserve",
+        "here": "Kun HERE",
+        "waze": "Kun Waze"
       }
     },
     "waze_region": {

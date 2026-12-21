@@ -76,8 +76,9 @@ Selected in the config flow:
 * Optional efficiency sensor (kWh/km), otherwise a fixed value.
 * **Trips from your calendars**: pick one or more calendar entities (Google,
   iCloud/CalDAV, Local Calendar, ICS …). Events with a location are car
-  trips; km and travel time come from the **Waze Travel Time** integration
-  (no API key). Online meetings and events marked `#tog`/`#ingenbil` are
+  trips; km and travel time come from **HERE** (the API key of the HERE
+  Travel Time integration) and/or the **Waze Travel Time** integration (no
+  API key) – see the *Routing* option. Online meetings and events marked `#tog`/`#ingenbil` are
   skipped, home words (e.g. your town) count as home, and the car goes home
   between two events when there is at least an hour at home. Details in
   [DESIGN.md §3.1](docs/DESIGN.md).
@@ -124,7 +125,7 @@ Known limitations (v0.1):
 * One car per config entry (add the integration once per car).
 * Charging losses are not included in kWh and cost.
 * Open Spot Forecast only covers Denmark (DK1/DK2).
-* Travel times come from Waze and can differ from your own experience –
+* Travel times come from HERE or Waze and can differ from your own experience –
   check the `trips` attribute.
 
 ## Development

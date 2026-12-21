@@ -33,6 +33,7 @@ CONF_EFFICIENCY_FALLBACK = "efficiency_fallback"
 CONF_HOME_WORDS = "home_words"
 CONF_IGNORE_WORDS = "ignore_words"
 CONF_MIN_HOME_MINUTES = "min_home_minutes"
+CONF_ROUTING_PROVIDER = "routing_provider"
 CONF_WAZE_REGION = "waze_region"
 CONF_NOTIFY_TARGETS = "notify_targets"
 CONF_NOTIFY_ABOUT = "notify_about"
@@ -42,6 +43,9 @@ ALERT_LANGUAGES = ["auto", "da", "en"]
 
 WAZE_REGIONS = ["eu", "us", "na", "il", "au"]
 
+# auto: HERE (API key from the HERE Travel Time integration) with Waze as fallback
+ROUTING_PROVIDERS = ["auto", "here", "waze"]
+
 DEFAULT_OPTIONS = {
     CONF_DEFAULT_DEPARTURE_HOUR: 8,
     CONF_HORIZON_DAYS: 7,
@@ -49,6 +53,7 @@ DEFAULT_OPTIONS = {
     CONF_HOME_WORDS: "",
     CONF_IGNORE_WORDS: "teams, zoom, meet.google, webex, online, http://, https://, #ingenbil, #tog",
     CONF_MIN_HOME_MINUTES: 60,
+    CONF_ROUTING_PROVIDER: "auto",
     CONF_WAZE_REGION: "eu",
     CONF_NOTIFY_TARGETS: [],  # none: alerts only on the problem sensor
     CONF_NOTIFY_ABOUT: list(ALL_ALERTS),

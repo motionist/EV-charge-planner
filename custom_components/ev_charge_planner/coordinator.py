@@ -8,6 +8,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -16,6 +17,7 @@ from homeassistant.util.location import distance
 from . import alerts
 from .adapters import calendar as cal_adapter
 from .adapters import prices as price_adapters
+from .adapters import routing as routing_adapter
 from .adapters.charger import charge_kw as charge_kw_from_state
 from .adapters.trips import build_days, parse_dates
 from .const import (
@@ -43,6 +45,7 @@ from .const import (
     CONF_PLUGGED_ENTITY,
     CONF_PRICE_ADAPTER,
     CONF_PRICE_ENTITY,
+    CONF_ROUTING_PROVIDER,
     CONF_SOC_ENTITY,
     CONF_WAZE_REGION,
     DEFAULT_OPTIONS,
@@ -80,7 +83,11 @@ class PlannerCoordinator(DataUpdateCoordinator[Plan]):
         self._events: list[cal_adapter.CalendarEvent] | None = None
         self._events_at: datetime | None = None
         self._legs: dict[tuple[str, str], tuple[cal_adapter.Leg | None, datetime]] = {}
-        self._waze_warned = False
+        self._routing_warned = False
+        self._here: routing_adapter.HereRouter | None = None
+        self._here_key: str | None = None
+        # Provider that answered each routed leg (plan sensor attribute).
+        self.routing_used: dict[str, int] = {}
         self.trips: dict[date, cal_adapter.DayTrips] = {}
         self.trip_source: str = "text helpers"
         self.missing_legs: list[str] = []
@@ -276,8 +283,33 @@ class PlannerCoordinator(DataUpdateCoordinator[Plan]):
             return f"{self.hass.config.latitude},{self.hass.config.longitude}"
         return location
 
+    def _here_router(self) -> routing_adapter.HereRouter | None:
+        """HERE router with the API key of the HERE Travel Time integration (None without one)."""
+        key = None
+        for entry in self.hass.config_entries.async_entries("here_travel_time"):
+            if entry.disabled_by is None and entry.data.get("api_key"):
+                key = entry.data["api_key"]
+                break
+        if key is None:
+            self._here = None
+            self._here_key = None
+        elif key != self._here_key or self._here is None:
+            self._here = routing_adapter.HereRouter(async_get_clientsession(self.hass), key)
+            self._here_key = key
+        return self._here
+
+    async def _waze_leg(self, a: str, b: str) -> cal_adapter.Leg | None:
+        resp = await self.hass.services.async_call(
+            "waze_travel_time",
+            "get_travel_times",
+            {"origin": self._place(a), "destination": self._place(b), "region": self._conf[CONF_WAZE_REGION], "units": "metric"},
+            blocking=True,
+            return_response=True,
+        )
+        return routing_adapter.parse_waze_response(resp)
+
     async def _route(self, needed: set[tuple[str, str]], now: datetime) -> None:
-        """Route the legs that are not cached (Waze Travel Time), a limited number per update."""
+        """Route the legs that are not cached (HERE and/or Waze Travel Time), a limited number per update."""
         todo = []
         for key in sorted(needed):
             cached = self._legs.get(key)
@@ -290,28 +322,34 @@ class PlannerCoordinator(DataUpdateCoordinator[Plan]):
                 todo.append(key)
         if not todo:
             return
-        if not self.hass.services.has_service("waze_travel_time", "get_travel_times"):
-            if not self._waze_warned:
-                _LOGGER.warning("Calendar trips need the Waze Travel Time integration to calculate km and travel time")
-                self._waze_warned = True
+        here = self._here_router()
+        order = routing_adapter.provider_order(
+            self._conf.get(CONF_ROUTING_PROVIDER),
+            here is not None,
+            self.hass.services.has_service("waze_travel_time", "get_travel_times"),
+        )
+        if not order:
+            if not self._routing_warned:
+                _LOGGER.warning(
+                    "Calendar trips need HERE (the HERE Travel Time integration's API key) or the Waze Travel Time integration to calculate km and travel time"
+                )
+                self._routing_warned = True
             return
-        region = self._conf[CONF_WAZE_REGION]
+        self._routing_warned = False
         for a, b in todo[:MAX_NEW_LEGS_PER_UPDATE]:
             leg = None
-            try:
-                resp = await self.hass.services.async_call(
-                    "waze_travel_time",
-                    "get_travel_times",
-                    {"origin": self._place(a), "destination": self._place(b), "region": region, "units": "metric"},
-                    blocking=True,
-                    return_response=True,
-                )
-                routes = [r for r in (resp or {}).get("routes", []) if r.get("duration") is not None and r.get("distance") is not None]
-                if routes:
-                    best = min(routes, key=lambda r: float(r["duration"]))
-                    leg = cal_adapter.Leg(km=float(best["distance"]), minutes=float(best["duration"]))
-            except Exception as err:  # noqa: BLE001 – a leg that fails is retried later
-                _LOGGER.debug("Could not route %s → %s: %s", a, b, err)
+            for provider in order:
+                try:
+                    if provider == routing_adapter.ROUTING_HERE and here is not None:
+                        leg = await here.leg(self._place(a), self._place(b))
+                    elif provider == routing_adapter.ROUTING_WAZE:
+                        leg = await self._waze_leg(a, b)
+                except Exception as err:  # noqa: BLE001 – a leg that fails tries the next provider, then later again
+                    _LOGGER.debug("Could not route %s → %s with %s: %s", a, b, provider, err)
+                    leg = None
+                if leg is not None:
+                    self.routing_used[provider] = self.routing_used.get(provider, 0) + 1
+                    break
             self._legs[(a, b)] = (leg, now)
 
     async def _calendar_days(self, now: datetime, days: int, holidays: set[date]):
