@@ -36,6 +36,7 @@ def prices_for(first: date, ndays: int, cheap: dict[tuple[date, int], float]) ->
 
 def settings(mae=(0.21, 0.27, 0.28, 0.36), min_accuracy=90.0) -> Settings:
     return Settings(
+        end_soc=0,  # without the end target (DESIGN §5.1b, tests/test_end_target.py)
         battery_kwh=82,
         efficiency_kwh_per_km=0.219,
         floor_weekday=55,

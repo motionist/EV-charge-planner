@@ -133,6 +133,9 @@
       "long_trip_advantage_pct": {
         "name": "Prisfordel for højt loft"
       },
+      "end_soc": {
+        "name": "Slutmål (prognosens slutning)"
+      },
       "cheap_fill_advantage_pct": {
         "name": "Prisfordel for billig opfyldning"
       },

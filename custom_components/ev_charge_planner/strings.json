@@ -133,6 +133,9 @@
       "long_trip_advantage_pct": {
         "name": "Price advantage for the long-trip cap"
       },
+      "end_soc": {
+        "name": "End target (end of forecast)"
+      },
       "cheap_fill_advantage_pct": {
         "name": "Price advantage for cheap fill"
       },

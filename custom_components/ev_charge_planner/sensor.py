@@ -85,6 +85,9 @@ class TargetSocSensor(_Base):
             "unmet": p.unmet,
             "remaining_km": p.remaining_km,
             "soc_home": p.soc_home,
+            "end_target": p.end_target,
+            "soc_end": p.soc_end,
+            "end_unmet": p.end_unmet,
             "charge_kw": round(self.coordinator.charge_kw, 2) if self.coordinator.charge_kw else None,
             "charge_speed_source": self.coordinator.charge_speed_source,
         }

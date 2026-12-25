@@ -32,6 +32,7 @@ def prices(cheap: dict[tuple[date, int], float]) -> dict[tuple[date, int], float
 
 
 S = Settings(
+    end_soc=0,  # without the end target (DESIGN §5.1b, tests/test_end_target.py)
     battery_kwh=82,
     efficiency_kwh_per_km=0.224,
     floor_weekday=45,

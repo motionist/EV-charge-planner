@@ -42,6 +42,7 @@ Non-goals:
 | **Floor** | Minimum SoC at departure: `floor_weekday` or `floor_weekend` (weekend = Sat/Sun or a public holiday). |
 | **Buffer** | Range that must remain *after* the planned trips: `buffer_km` (default 100 km) converted to %. |
 | **Max level** | Upper cap for normal charging (default 90 %). A long trip may go up to the high cap; beyond that it may not keep the full buffer – this is accepted. |
+| **End target** | `end_soc` (default 90 %, at most the max level): the SoC aimed for at the end of the horizon, charged in the cheapest hours (§5.1b). |
 | **Long trip** | A departure whose consumption is at least `long_trip_km` (default 100 km). |
 | **High cap** | `max_level_long_trip` (default 100 %): the cap in the home stay right before a long trip – when the trip needs more than the max level, or when charging there is much cheaper (§5.1). |
 | **Consumption** | `km × efficiency_kwh_per_km ÷ battery_kwh × 100` (% of battery). |
@@ -266,6 +267,26 @@ an unplanned trip later at a higher price. After §5.1:
   the prices as they become known. `cheap_fill_advantage_pct = 0` disables
   it.
 
+### 5.1b End target
+
+Without it the plan only covers the departures inside the horizon, so the
+expected SoC can end very low after the last trip of the week – it looks as
+if the car will be flat at the end of the forecast. After the departures
+(§5.1), the last hour of the horizon gets the requirement
+`min(end_soc, max_level)` (default 90 %), covered by the same greedy rule:
+the cheapest earlier hours with room under the max level.
+
+* It is a rolling target: the horizon moves every hour, so the energy for it
+  is planned in the cheapest hours of the whole week and re-planned as the
+  prices, the calendar trips and the forecast change. Only known hours are
+  handed over (§5.3), so a target in forecast hours costs nothing yet.
+* Departures are covered first, so the end target never takes a cheap hour
+  away from a trip; the cheap fill (§5.1a) and its trim respect it.
+* What cannot be charged in time (e.g. the car is away at the end of the
+  horizon) is reported as `end_unmet`, not as **unmet** – it is no alert.
+* `end_soc = 0` disables it; the plan reports `end_target` and `soc_end`
+  (the SoC expected at the end of the horizon).
+
 ### 5.2 Calibration (optional)
 
 Lithium batteries' SoC estimate drifts; periodically charging high
@@ -366,6 +387,7 @@ Texts are in Danish when Home Assistant's language is Danish, else English.
 | Long trip from (`long_trip_km`) | 100 | km |
 | Price advantage for the high cap (`long_trip_advantage_pct`) | 30 | % |
 | Price advantage for cheap fill (`cheap_fill_advantage_pct`, 0 = off) | 25 | % |
+| End target at the end of the horizon (`end_soc`, 0 = off) | 90 | % |
 | Buffer after trips | 100 | km |
 | Battery capacity | 75 | kWh |
 | Charging power (`charge_kw`) – used when no charging speed entity is set or it is unavailable | 11 | kW |

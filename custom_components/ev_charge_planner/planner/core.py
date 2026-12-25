@@ -354,7 +354,7 @@ def _levels(soc: float, slots: list[_Slot], q: list[float], upto: int) -> list[f
     return out
 
 
-def allocate(soc: float, slots: list[_Slot], q: list[float], s: Settings) -> float:
+def allocate(soc: float, slots: list[_Slot], q: list[float], s: Settings, only: Collection[int] | None = None) -> float:
     """Cover every departure's requirement in time order (DESIGN §5.1).
 
     Each deficit is charged in the cheapest earlier hour with spare capacity
@@ -368,14 +368,15 @@ def allocate(soc: float, slots: list[_Slot], q: list[float], s: Settings) -> flo
     when it is at least ``long_trip_advantage_pct`` cheaper than the best hour
     within the max level (or no such hour exists). The battery must be back
     within the max level after that trip. ``q`` is updated in place; returns
-    the percentage that could not be planned.
+    the percentage that could not be planned. With ``only`` just the
+    requirements of those slots are covered.
     """
     unmet = 0.0
     high = max(s.max_level_long_trip, s.max_level)
     long_use = s.long_trip_km * s.pct_per_km()
     advantage = s.long_trip_advantage_pct / 100
     for j, slot in enumerate(slots):
-        if slot.requirement is None:
+        if slot.requirement is None or (only is not None and j not in only):
             continue
         for _ in range(len(slots) + 1):
             levels = _levels(soc, slots, q, j)
@@ -553,6 +554,20 @@ def calibrate(now: datetime, soc: float, slots: list[_Slot], q: list[float], unt
     return used
 
 
+def end_target(slots: list[_Slot], s: Settings) -> float:
+    """Set the end target as the requirement of the last slot (DESIGN §5.1b).
+
+    ``min(end_soc, max_level)`` at the start of the last hour of the horizon,
+    unless that hour already has a departure's requirement. Returns the
+    target (0 when disabled or not set).
+    """
+    target = min(s.end_soc, s.max_level)
+    if target <= EPS or not slots or slots[-1].requirement is not None:
+        return 0.0
+    slots[-1].requirement = target
+    return target
+
+
 def handover_end(slots: list[_Slot], s: Settings) -> int:
     """Index of the first slot not handed over to the charger integration.
 
@@ -609,6 +624,8 @@ def plan(
     until = handover_end(slots, s)
     cal_hours = set(calibrate(now, soc, slots, q, until, s))
     unmet = allocate(soc, slots, q, s)
+    end = end_target(slots, s)
+    end_unmet = allocate(soc, slots, q, s, only={len(slots) - 1}) if end else 0.0
     fill_hours = cheap_fill(soc, slots, q, s)
     if fill_hours:
         trim(soc, slots, q, fill_hours, cal_hours)
@@ -690,6 +707,9 @@ def plan(
         calibration=bool(cal_hours),
         remaining_km=round(rest_km, 1),
         soc_home=round(soc, 1),
+        end_target=round(end, 1),
+        soc_end=round(level, 1) if slots else None,
+        end_unmet=round(end_unmet, 1),
         kwh_known=round(totals[True][0], 2),
         cost_known=round(totals[True][1], 2),
         kwh_forecast=round(totals[False][0], 2),
