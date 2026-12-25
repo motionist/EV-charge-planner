@@ -89,6 +89,7 @@ PARAMS: tuple[ParamSpec, ...] = (
     ParamSpec("long_trip_km", 100, 0, 1000, 10, "km", "mdi:road-variant"),
     ParamSpec("long_trip_advantage_pct", 30, 0, 80, 5, "%", "mdi:cash-minus"),
     ParamSpec("cheap_fill_advantage_pct", 25, 0, 80, 5, "%", "mdi:battery-plus"),
+    ParamSpec("end_soc", 90, 0, 100, 1, "%", "mdi:battery-check"),
     ParamSpec("buffer_km", 100, 0, 300, 10, "km", "mdi:map-marker-distance"),
     ParamSpec("battery_kwh", 75, 10, 200, 0.5, "kWh", "mdi:car-battery"),
     ParamSpec("charge_kw", 11, 1, 50, 0.1, "kW", "mdi:ev-station"),

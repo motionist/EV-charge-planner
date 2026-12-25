@@ -51,6 +51,9 @@ class Settings:
     # Cheap fill (DESIGN §5.1a): fill up to max_level in an hour at least this
     # much cheaper than the cheapest hour of the next 48 hours; 0 disables it.
     cheap_fill_advantage_pct: float = 25.0
+    # End target (DESIGN §5.1b): SoC aimed for at the end of the horizon,
+    # charged in the cheapest hours (at most max_level); 0 disables it.
+    end_soc: float = 90.0
     charge_kw: float = 11.0  # charging power at the home charger
     # Departure on a date without away hours (and return after an away night).
     default_departure_hour: int = 8
@@ -141,6 +144,11 @@ class Plan:
     # km still to drive before the car is home again, and the SoC expected then
     remaining_km: float = 0.0
     soc_home: float | None = None
+    # End target (DESIGN §5.1b): the target used, the SoC expected at the end
+    # of the horizon and the part of the target that cannot be charged.
+    end_target: float = 0.0
+    soc_end: float | None = None
+    end_unmet: float = 0.0
     # Planned energy and cost by price basis (raw prices, charging losses not included)
     kwh_known: float = 0.0
     cost_known: float = 0.0
